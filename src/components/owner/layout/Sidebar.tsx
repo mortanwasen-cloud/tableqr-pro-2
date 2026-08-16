@@ -2,48 +2,116 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, ShoppingBag, UtensilsCrossed, QrCode } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, UtensilsCrossed, QrCode, Utensils, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function Sidebar() {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
 
   const links = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/dashboard/orders", label: "Live Orders", icon: ShoppingBag },
-    { href: "/dashboard/menu", label: "Menu Manager", icon: UtensilsCrossed },
-    { href: "/dashboard/tables", label: "QR Codes", icon: QrCode },
+    { href: "/dashboard", label: "Executive Intelligence", icon: LayoutDashboard },
+    { href: "/dashboard/orders", label: "Kitchen Live HUD", icon: ShoppingBag, badge: "LIVE" },
+    { href: "/dashboard/menu", label: "Menu & Stock Catalog", icon: UtensilsCrossed },
+    { href: "/dashboard/tables", label: "QR Tables & Cryptography", icon: QrCode },
   ];
 
   return (
-    <aside className="w-64 h-full bg-[var(--bg-surface)] border-r border-[var(--border-default)] hidden md:flex flex-col">
-      <div className="p-6 h-16 flex items-center border-b border-[var(--border-default)]">
-        <h1 className="text-xl font-bold text-[var(--accent-primary)] tracking-tight">TableQR Pro</h1>
-      </div>
-      <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-        {links.map(link => {
-          const Icon = link.icon;
-          const isActive = pathname === link.href || (pathname.startsWith(link.href) && link.href !== "/dashboard");
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-sm font-medium",
-                isActive
-                  ? "bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20"
-                  : "text-[var(--text-muted)] hover:bg-[var(--bg-glass)] hover:text-[var(--text-primary)]"
-              )}
+    <>
+      {/* Mobile Backdrop */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm md:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      <aside
+        className={cn(
+          "w-72 bg-[#0A0B0E] border-r-2 border-[#262B38] flex flex-col z-50 transition-transform duration-200 shrink-0",
+          "fixed inset-y-0 left-0 md:static md:translate-x-0",
+          isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0"
+        )}
+      >
+        {/* Brand Header */}
+        <div className="p-5 h-18 flex items-center justify-between border-b-2 border-[#262B38] bg-[#14171F]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FF4F00] text-white flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_#000]">
+              <Utensils className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-extrabold tracking-tight text-white uppercase font-display">
+                TableQR Pro
+              </h1>
+              <span className="text-[10px] font-mono text-[#00E599] font-bold flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00E599] animate-pulse" />
+                <span>BISTRO DISPATCH</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Close button on mobile */}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg border border-[#262B38] text-[#8E96A8] hover:text-white md:hidden"
             >
-              <Icon className="w-5 h-5" />
-              {link.label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="p-4 border-t border-[var(--border-default)] text-xs text-[var(--text-muted)]">
-        &copy; 2026 TableQR Pro
-      </div>
-    </aside>
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
+          {links.map((link) => {
+            const Icon = link.icon;
+            const isActive =
+              pathname === link.href ||
+              (pathname.startsWith(link.href) && link.href !== "/dashboard");
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={onClose}
+                className={cn(
+                  "flex items-center justify-between px-3.5 py-3 rounded-xl transition-all font-mono text-xs font-bold uppercase",
+                  isActive
+                    ? "btn-3d-ember shadow-[3px_3px_0px_#000]"
+                    : "text-[#8E96A8] hover:text-white hover:bg-[#14171F] border border-transparent hover:border-[#262B38]"
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <Icon className="w-4 h-4" />
+                  <span>{link.label}</span>
+                </div>
+                {link.badge && (
+                  <span
+                    className={cn(
+                      "px-1.5 py-0.5 rounded text-[9px] font-extrabold border",
+                      isActive
+                        ? "bg-black text-[#FFD700] border-black"
+                        : "bg-[#FF4F00]/20 text-[#FF4F00] border-[#FF4F00]/40"
+                    )}
+                  >
+                    {link.badge}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="p-4 border-t-2 border-[#262B38] bg-[#14171F] flex items-center justify-between text-[11px] font-mono text-[#8E96A8]">
+          <span>v2.4.0-PRO</span>
+          <span className="text-[#00E599] font-bold">🟢 ONLINE</span>
+        </div>
+      </aside>
+    </>
   );
 }

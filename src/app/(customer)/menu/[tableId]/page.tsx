@@ -1,8 +1,5 @@
-import { TableBanner } from "@/components/customer/menu/TableBanner";
-import { HighlightTiles } from "@/components/customer/menu/HighlightTiles";
-import { MenuContainer } from "@/components/customer/menu/MenuContainer";
-import { notFound } from "next/navigation";
-import { headers } from "next/headers";
+import { DynamicCustomerMenu } from "@/components/customer/menu/DynamicCustomerMenu";
+import prisma from "@/lib/prisma";
 
 interface PageProps {
   params: Promise<{ tableId: string }>;
@@ -12,28 +9,56 @@ export default async function CustomerMenuShell({ params }: PageProps) {
   const resolvedParams = await params;
   const { tableId } = resolvedParams;
 
-  const headersList = await headers();
-  const host = headersList.get("host");
-  const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
-  const baseUrl = `${protocol}://${host}`;
+  let categories: any[] = [];
+  let menuItems: any[] = [];
+  let tableNumber = "Scanned";
 
-  const [categoriesRes, menuItemsRes] = await Promise.all([
-    fetch(`${baseUrl}/api/menu/categories`),
-    fetch(`${baseUrl}/api/menu/items?include_unavailable=true`)
-  ]);
+  try {
+    const [rawCategories, rawItems, table] = await Promise.all([
+      prisma.category.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.menuItem.findMany({
+        where: { isAvailable: true },
+        include: {
+          variants: { where: { isAvailable: true } },
+          category: true,
+        },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.restaurantTable.findUnique({
+        where: { id: tableId },
+      }),
+    ]);
 
-  if (!categoriesRes.ok || !menuItemsRes.ok) {
-    notFound();
+    if (table) {
+      tableNumber = table.tableNum;
+    }
+
+    categories = JSON.parse(JSON.stringify(rawCategories));
+    menuItems = JSON.parse(
+      JSON.stringify(
+        rawItems.map((item) => ({
+          ...item,
+          price: item.price.toString(),
+          variants: item.variants.map((v) => ({
+            ...v,
+            extraPrice: v.extraPrice.toString(),
+          })),
+        }))
+      )
+    );
+  } catch (error) {
+    console.error("Failed to load menu data in server component:", error);
   }
 
-  const { data: categories } = await categoriesRes.json();
-  const { data: menuItems } = await menuItemsRes.json();
-
   return (
-    <main className="min-h-screen pb-24 bg-[var(--bg-base)]">
-      <TableBanner tableNum="Scanned" />
-      <HighlightTiles />
-      <MenuContainer categories={categories} items={menuItems} />
-    </main>
+    <DynamicCustomerMenu
+      categories={categories}
+      items={menuItems}
+      tableNumber={tableNumber}
+      tableId={tableId}
+    />
   );
 }

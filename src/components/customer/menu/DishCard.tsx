@@ -1,9 +1,10 @@
+"use client";
+
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, Minus, Flame, Sparkles, X, Check } from "lucide-react";
 import { useCart } from "../cart/CartProvider";
+import { cn } from "@/lib/utils";
 
 interface Variant {
   id: string;
@@ -23,11 +24,23 @@ interface DishCardProps {
   variants?: Variant[];
 }
 
-export function DishCard({ id, name, price, description, tags, imageUrl, isAvailable, variants }: DishCardProps) {
-  const { addItem } = useCart();
+export function DishCard({
+  id,
+  name,
+  price,
+  description,
+  tags,
+  imageUrl,
+  isAvailable,
+  variants,
+}: DishCardProps) {
+  const { addItem, items, updateQuantity } = useCart();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(undefined);
   const [notes, setNotes] = useState("");
+
+  const currentCartItem = items.find((i) => i.menuItemId === id && !i.variantId);
+  const quantityInCart = currentCartItem?.quantity || 0;
 
   const handleAdd = () => {
     if (!isAvailable) return;
@@ -39,7 +52,7 @@ export function DishCard({ id, name, price, description, tags, imageUrl, isAvail
         menuItemId: id,
         name,
         basePrice: parseFloat(price),
-        quantity: 1
+        quantity: 1,
       });
     }
   };
@@ -49,7 +62,7 @@ export function DishCard({ id, name, price, description, tags, imageUrl, isAvail
     let variantPrice = 0;
 
     if (selectedVariantId) {
-      const v = variants?.find(v => v.id === selectedVariantId);
+      const v = variants?.find((v) => v.id === selectedVariantId);
       if (v) {
         variantName = v.name;
         variantPrice = parseFloat(v.extraPrice);
@@ -64,7 +77,7 @@ export function DishCard({ id, name, price, description, tags, imageUrl, isAvail
       variantName,
       variantPrice,
       quantity: 1,
-      notes: notes.trim() !== "" ? notes.trim() : undefined
+      notes: notes.trim() !== "" ? notes.trim() : undefined,
     });
 
     setIsModalOpen(false);
@@ -74,88 +87,208 @@ export function DishCard({ id, name, price, description, tags, imageUrl, isAvail
 
   return (
     <>
-      <Card className={`overflow-hidden flex flex-col h-full transition-colors ${isAvailable ? 'hover:border-[var(--accent-primary)]/50' : 'opacity-70'}`}>
-        <div className="w-full h-32 bg-[var(--bg-glass)] relative">
+      <div
+        className={cn(
+          "bento-card overflow-hidden flex flex-col justify-between group transition-all duration-150",
+          !isAvailable && "opacity-60 grayscale-[40%]"
+        )}
+      >
+        {/* Photo Container */}
+        <div className="w-full h-36 sm:h-44 bg-[#0A0B0E] relative overflow-hidden border-b border-[#262B38]">
           {imageUrl ? (
-            <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
+            <img
+              src={imageUrl}
+              alt={name}
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)] text-sm">
+            <div className="w-full h-full flex items-center justify-center text-[#8E96A8] text-xs font-mono">
               No Image
             </div>
           )}
+
+          {/* Sold Out Stencil Overlay */}
           {!isAvailable && (
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center backdrop-blur-[1px]">
-              <Badge variant="outline" className="bg-[var(--bg-base)] text-white border-white/20">Sold Out</Badge>
+            <div className="absolute inset-0 stencil-soldout flex items-center justify-center backdrop-blur-[2px]">
+              <span className="px-3 py-1 bg-[#FF3B30] text-white text-xs font-mono font-extrabold uppercase tracking-widest border border-black shadow-[2px_2px_0px_#000]">
+                Sold Out
+              </span>
             </div>
           )}
-        </div>
-        <CardContent className="flex flex-col flex-1 p-4">
-          <div className="flex justify-between items-start mb-1 gap-2">
-            <h3 className="font-bold text-base leading-tight">{name}</h3>
-            <span className="font-semibold text-[var(--accent-primary)] whitespace-nowrap">${price}</span>
-          </div>
-          {description && (
-            <p className="text-sm text-[var(--text-muted)] line-clamp-2 mb-3 flex-1">{description}</p>
-          )}
 
-          {tags && tags.length > 0 && (
-            <div className="flex flex-wrap gap-1 mb-4">
-              {tags.map(tag => (
-                <Badge key={tag} variant="outline" className="text-[10px] py-0">{tag}</Badge>
+          {/* Price Tag Pill */}
+          <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-md bg-[#0A0B0E]/90 backdrop-blur-md border border-[#262B38] text-white font-mono font-extrabold text-xs shadow-md">
+            ₹{parseFloat(price).toFixed(2)}
+          </div>
+        </div>
+
+        {/* Card Body */}
+        <div className="p-3.5 flex flex-col flex-1 justify-between gap-2.5">
+          <div>
+            <h3 className="font-extrabold text-sm sm:text-base text-[#F5F6FA] leading-tight line-clamp-1 group-hover:text-[#FF4F00] transition-colors">
+              {name}
+            </h3>
+
+            {description && (
+              <p className="text-xs text-[#8E96A8] line-clamp-2 mt-1 leading-relaxed">
+                {description}
+              </p>
+            )}
+
+            {/* Tags & Variants */}
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {variants && variants.length > 0 && (
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#FFD700]/10 text-[#FFD700] border border-[#FFD700]/30">
+                  {variants.length} Portions
+                </span>
+              )}
+              {tags?.map((tag) => (
+                <span
+                  key={tag}
+                  className="px-1.5 py-0.5 rounded text-[10px] font-mono uppercase font-semibold bg-[#262B38]/60 text-[#8E96A8] border border-[#3A4154]"
+                >
+                  {tag}
+                </span>
               ))}
             </div>
-          )}
+          </div>
 
-          <Button className="w-full mt-auto" variant="outline" disabled={!isAvailable} onClick={handleAdd}>
-            <Plus className="w-4 h-4 mr-2" /> Add
-          </Button>
-        </CardContent>
-      </Card>
+          {/* Action Button */}
+          <div className="pt-1">
+            {quantityInCart > 0 && !variants?.length ? (
+              <div className="flex items-center justify-between w-full h-9 rounded-lg bg-[#0A0B0E] border border-[#FF4F00] px-2 shadow-[2px_2px_0px_#000]">
+                <button
+                  type="button"
+                  onClick={() => currentCartItem && updateQuantity(currentCartItem.cartItemId, -1)}
+                  className="text-[#FF4F00] hover:text-white p-1"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="text-xs font-mono font-bold text-white">
+                  {quantityInCart} in cart
+                </span>
+                <button
+                  type="button"
+                  onClick={() => currentCartItem && updateQuantity(currentCartItem.cartItemId, 1)}
+                  className="text-[#FF4F00] hover:text-white p-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={!isAvailable}
+                onClick={handleAdd}
+                className={cn(
+                  "w-full h-9 rounded-lg flex items-center justify-center gap-1.5 text-xs uppercase tracking-wider font-extrabold transition-all",
+                  isAvailable
+                    ? "btn-3d-ember"
+                    : "bg-[#262B38] text-[#5A6275] border border-transparent cursor-not-allowed"
+                )}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
 
-      {/* Basic Customization Modal Overlay */}
+      {/* 3D Brutalist Customization Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl w-full max-w-sm p-6 flex flex-col">
-            <h2 className="text-lg font-bold mb-2">Customize {name}</h2>
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-[#14171F] border-2 border-[#262B38] rounded-2xl w-full max-w-sm p-5 flex flex-col shadow-2xl relative">
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-3 right-3 text-[#8E96A8] hover:text-white p-1 rounded-md hover:bg-white/10"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h2 className="text-base font-extrabold text-[#F5F6FA] mb-1 uppercase tracking-tight">
+              Customize {name}
+            </h2>
+            <p className="text-xs text-[#8E96A8] mb-4">
+              Select portion and add kitchen notes
+            </p>
 
             {variants && variants.length > 0 && (
               <div className="mb-4">
-                <label className="text-sm text-[var(--text-muted)] block mb-2">Options</label>
-                <div className="flex flex-col gap-2">
-                  <label className="flex items-center gap-2 cursor-pointer p-2 rounded-md hover:bg-[var(--bg-glass)]">
-                    <input type="radio" name="variant" checked={!selectedVariantId} onChange={() => setSelectedVariantId(undefined)} />
-                    <span className="text-sm flex-1">Standard</span>
+                <label className="text-xs font-mono font-bold text-[#FFD700] uppercase block mb-2">
+                  Select Portion
+                </label>
+                <div className="space-y-2">
+                  <label
+                    onClick={() => setSelectedVariantId(undefined)}
+                    className={cn(
+                      "flex items-center justify-between p-2.5 rounded-lg border cursor-pointer transition-all",
+                      !selectedVariantId
+                        ? "bg-[#FF4F00]/10 border-[#FF4F00] text-white shadow-[2px_2px_0px_#000]"
+                        : "border-[#262B38] bg-[#0A0B0E] text-[#8E96A8] hover:border-[#3A4154]"
+                    )}
+                  >
+                    <span className="text-xs font-bold">Regular / Base</span>
+                    <span className="text-xs font-mono font-bold text-[#FF4F00]">
+                      ₹{parseFloat(price).toFixed(2)}
+                    </span>
                   </label>
-                  {variants.filter(v => v.isAvailable).map(v => (
-                    <label key={v.id} className="flex items-center gap-2 cursor-pointer p-2 rounded-md hover:bg-[var(--bg-glass)]">
-                      <input
-                        type="radio"
-                        name="variant"
-                        checked={selectedVariantId === v.id}
-                        onChange={() => setSelectedVariantId(v.id)}
-                      />
-                      <span className="text-sm flex-1">{v.name}</span>
-                      <span className="text-sm text-[var(--text-muted)]">+${v.extraPrice}</span>
-                    </label>
-                  ))}
+
+                  {variants
+                    .filter((v) => v.isAvailable)
+                    .map((v) => {
+                      const isSelected = selectedVariantId === v.id;
+                      const totalPrice = parseFloat(price) + parseFloat(v.extraPrice);
+                      return (
+                        <label
+                          key={v.id}
+                          onClick={() => setSelectedVariantId(v.id)}
+                          className={cn(
+                            "flex items-center justify-between p-2.5 rounded-lg border cursor-pointer transition-all",
+                            isSelected
+                              ? "bg-[#FF4F00]/10 border-[#FF4F00] text-white shadow-[2px_2px_0px_#000]"
+                              : "border-[#262B38] bg-[#0A0B0E] text-[#8E96A8] hover:border-[#3A4154]"
+                          )}
+                        >
+                          <span className="text-xs font-bold">{v.name}</span>
+                          <span className="text-xs font-mono font-bold text-[#FF4F00]">
+                            ₹{totalPrice.toFixed(2)} (+₹{parseFloat(v.extraPrice).toFixed(2)})
+                          </span>
+                        </label>
+                      );
+                    })}
                 </div>
               </div>
             )}
 
-            <div className="mb-6">
-               <label className="text-sm text-[var(--text-muted)] block mb-2">Special Notes</label>
-               <textarea
-                 className="w-full bg-[var(--bg-base)] border border-[var(--border-default)] rounded-md p-2 text-sm focus:outline-none focus:border-[var(--accent-primary)] resize-none"
-                 rows={3}
-                 placeholder="e.g., No onions, extra spicy..."
-                 value={notes}
-                 onChange={(e) => setNotes(e.target.value)}
-               />
+            <div className="mb-5">
+              <label className="text-xs font-mono font-bold text-[#8E96A8] uppercase block mb-1.5">
+                Special Kitchen Request
+              </label>
+              <textarea
+                className="w-full bg-[#0A0B0E] border border-[#262B38] rounded-lg p-2.5 text-xs text-white placeholder-[#5A6275] focus:outline-none focus:border-[#FF4F00] resize-none"
+                rows={2}
+                placeholder="e.g., Extra spicy, no onions, gluten allergy..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
 
-            <div className="flex gap-3 mt-auto">
-              <Button variant="outline" className="flex-1" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-              <Button className="flex-1" onClick={submitModal}>Add to Cart</Button>
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                className="btn-3d-surface flex-1 h-10 rounded-lg text-xs font-bold uppercase"
+                onClick={() => setIsModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn-3d-ember flex-1 h-10 rounded-lg text-xs font-bold uppercase"
+                onClick={submitModal}
+              >
+                Add to Cart
+              </button>
             </div>
           </div>
         </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { DishCard } from "./DishCard";
+import { cn } from "@/lib/utils";
 
 interface Variant {
   id: string;
@@ -35,47 +35,105 @@ interface MenuContainerProps {
 
 export function MenuContainer({ categories, items }: MenuContainerProps) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [dietaryFilter, setDietaryFilter] = useState<"all" | "veg" | "spicy">("all");
 
-  const filteredItems = activeCategory === "all"
-    ? items
-    : items.filter(item => item.categoryId === activeCategory);
+  const filteredItems = items
+    .filter((item) => activeCategory === "all" || item.categoryId === activeCategory)
+    .filter((item) => {
+      if (dietaryFilter === "veg") return item.allergens?.includes("veg");
+      if (dietaryFilter === "spicy") return item.allergens?.includes("spicy");
+      return true;
+    });
 
   return (
-    <>
-      <div className="w-full overflow-x-auto px-4 pb-2 sticky top-[73px] bg-[var(--bg-base)]/90 backdrop-blur z-10 pt-2 border-b border-[var(--border-default)]">
-        <div className="flex gap-2 w-max pb-2">
-          <Button
-            variant={activeCategory === "all" ? "default" : "outline"}
-            className={activeCategory === "all" ? "" : "border-none bg-[var(--bg-surface)]"}
+    <section className="w-full max-w-4xl mx-auto pb-24">
+      {/* Sticky Category & Dietary Filter Toolbar */}
+      <div className="sticky top-[61px] z-20 bg-[#0A0B0E]/95 backdrop-blur-md border-b border-[#262B38] px-4 py-2.5 space-y-2">
+        {/* Category Pills */}
+        <div className="flex gap-2 overflow-x-auto scrollbar-none pb-0.5">
+          <button
+            type="button"
             onClick={() => setActiveCategory("all")}
+            className={cn(
+              "px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all whitespace-nowrap",
+              activeCategory === "all"
+                ? "btn-3d-ember"
+                : "bg-[#14171F] border border-[#262B38] text-[#8E96A8] hover:text-white"
+            )}
           >
-            All
-          </Button>
-          {categories.map((cat) => (
-            <Button
-              key={cat.id}
-              variant={activeCategory === cat.id ? "default" : "outline"}
-              className={activeCategory === cat.id ? "" : "border-none bg-[var(--bg-surface)]"}
-              onClick={() => setActiveCategory(cat.id)}
+            All Items ({items.length})
+          </button>
+
+          {categories.map((cat) => {
+            const count = items.filter((i) => i.categoryId === cat.id).length;
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold uppercase transition-all whitespace-nowrap",
+                  isActive
+                    ? "btn-3d-ember"
+                    : "bg-[#14171F] border border-[#262B38] text-[#8E96A8] hover:text-white"
+                )}
+              >
+                {cat.name} ({count})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Dietary Filter Tags */}
+        <div className="flex items-center gap-1.5 pt-0.5">
+          <span className="text-[10px] font-mono font-bold text-[#5A6275] uppercase mr-1">
+            Filter:
+          </span>
+          {[
+            { id: "all", label: "All Flavors" },
+            { id: "veg", label: "🌱 Veg Only" },
+            { id: "spicy", label: "🔥 Spicy Only" },
+          ].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setDietaryFilter(f.id as any)}
+              className={cn(
+                "px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-colors",
+                dietaryFilter === f.id
+                  ? "bg-[#FFD700] text-black font-bold"
+                  : "bg-[#14171F] text-[#8E96A8] border border-[#262B38]"
+              )}
             >
-              {cat.name}
-            </Button>
+              {f.label}
+            </button>
           ))}
         </div>
       </div>
 
-      <div className="px-4 py-6">
-        <h2 className="text-xl font-bold mb-4">
-          {activeCategory === "all" ? "All Items" : categories.find(c => c.id === activeCategory)?.name}
-        </h2>
+      {/* Bento Grid of Menu Items */}
+      <div className="px-4 py-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-extrabold uppercase tracking-tight text-[#F5F6FA] flex items-center gap-2">
+            <span>
+              {activeCategory === "all"
+                ? "Full Catalog"
+                : categories.find((c) => c.id === activeCategory)?.name}
+            </span>
+            <span className="text-xs font-mono text-[#FF4F00] font-bold">
+              [{filteredItems.length}]
+            </span>
+          </h2>
+        </div>
 
         {filteredItems.length === 0 ? (
-          <div className="text-center py-12 text-[var(--text-muted)] border border-dashed border-[var(--border-default)] rounded-2xl">
-            <p>No available items in this category.</p>
+          <div className="text-center py-12 text-[#8E96A8] border-2 border-dashed border-[#262B38] rounded-2xl bg-[#14171F]/40 p-6">
+            <p className="text-xs font-mono">No dishes match your selected filter.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filteredItems.map(dish => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+            {filteredItems.map((dish) => (
               <DishCard
                 key={dish.id}
                 id={dish.id}
@@ -91,6 +149,6 @@ export function MenuContainer({ categories, items }: MenuContainerProps) {
           </div>
         )}
       </div>
-    </>
+    </section>
   );
 }

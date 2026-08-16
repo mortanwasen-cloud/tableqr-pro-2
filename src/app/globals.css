@@ -1,25 +1,166 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-space-grotesk), sans-serif;
+  --font-mono: var(--font-space-mono), monospace;
+
+  --color-bistro-pitch: #0A0B0E;
+  --color-bistro-slate: #14171F;
+  --color-bistro-elevated: #1A1F2C;
+  --color-bistro-border: #262B38;
+  --color-bistro-ember: #FF4F00;
+  --color-bistro-gold: #FFD700;
+  --color-bistro-emerald: #00E599;
+
+  --color-bg-base: #0A0B0E;
+  --color-bg-surface: #14171F;
+  --color-bg-glass: rgba(255, 255, 255, 0.05);
+
+  --color-text-primary: #F5F6FA;
+  --color-text-muted: #8E96A8;
+  --color-text-dim: #5A6275;
+
+  --color-accent-primary: #FF4F00;
+  --color-accent-gold: #FFD700;
+  --color-state-success: #00E599;
+  --color-state-error: #FF3B30;
+  --color-border-default: #262B38;
+}
 
 :root {
-  --bg-base: #1A1A2E;
-  --bg-surface: #16213E;
-  --bg-glass: rgba(255,255,255,0.07);
+  --bg-base: #0A0B0E;
+  --bg-surface: #14171F;
+  --bg-surface-elevated: #1A1F2C;
+  --bg-glass: rgba(255, 255, 255, 0.05);
 
-  --text-primary: #F5F5F5;
-  --text-muted: #8A8FA8;
+  --text-primary: #F5F6FA;
+  --text-muted: #8E96A8;
+  --text-dim: #5A6275;
 
   --accent-primary: #FF4F00;
   --accent-gold: #FFD700;
+  --accent-emerald: #00E599;
 
-  --border-default: #2A2F4A;
+  --border-default: #262B38;
+  --border-subtle: #1C202C;
+  --border-highlight: #3A4154;
 
-  --state-success: #00F5A0;
-  --state-error: #FF5C5C;
+  --state-success: #00E599;
+  --state-error: #FF3B30;
+  --state-warning: #FF9F0A;
 }
 
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-space-grotesk), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-mono, .badge-mono {
+  font-family: var(--font-space-mono), monospace;
+}
+
+/* 3D Tactile Buttons & Badges */
+.btn-3d-ember {
+  background-color: #FF4F00;
+  color: #FFFFFF;
+  border: 1.5px solid #000000;
+  box-shadow: 0 4px 0px #000000;
+  transition: all 0.1s ease-in-out;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-3d-ember:hover {
+  background-color: #FF601C;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0px #000000;
+}
+
+.btn-3d-ember:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0px #000000;
+}
+
+.btn-3d-gold {
+  background-color: #FFD700;
+  color: #000000;
+  border: 1.5px solid #000000;
+  box-shadow: 0 4px 0px #000000;
+  transition: all 0.1s ease-in-out;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-3d-gold:hover {
+  background-color: #FFE033;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0px #000000;
+}
+
+.btn-3d-gold:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0px #000000;
+}
+
+.btn-3d-surface {
+  background-color: #14171F;
+  color: #F5F6FA;
+  border: 1.5px solid #262B38;
+  box-shadow: 0 3px 0px #000000;
+  transition: all 0.1s ease-in-out;
+  cursor: pointer;
+}
+
+.btn-3d-surface:hover {
+  border-color: #FF4F00;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0px #000000;
+}
+
+.btn-3d-surface:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0px #000000;
+}
+
+/* Bento Card Frame */
+.bento-card {
+  background-color: #14171F;
+  border: 1.5px solid #262B38;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.15s ease-in-out, transform 0.15s ease-in-out;
+}
+
+.bento-card:hover {
+  border-color: #3A4154;
+}
+
+/* Stencil & Laser Scan */
+.stencil-soldout {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 59, 48, 0.2),
+    rgba(255, 59, 48, 0.2) 10px,
+    rgba(0, 0, 0, 0.5) 10px,
+    rgba(0, 0, 0, 0.5) 20px
+  );
+}
+
+.laser-scan {
+  background: linear-gradient(90deg, transparent 0%, #FF4F00 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: laserSweep 2.5s infinite linear;
+}
+
+@keyframes laserSweep {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }

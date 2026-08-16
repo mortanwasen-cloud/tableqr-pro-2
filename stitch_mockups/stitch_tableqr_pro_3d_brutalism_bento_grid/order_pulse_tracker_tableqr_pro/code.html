@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Order Pulse Tracker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&amp;family=Inter:wght@400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#ffb59e",
+                        "on-error": "#690005",
+                        "outline-variant": "#5c4037",
+                        "on-tertiary-fixed-variant": "#444650",
+                        "on-secondary-container": "#725f00",
+                        "primary-container": "#ff5717",
+                        "on-tertiary-fixed": "#181b24",
+                        "inverse-primary": "#ad3300",
+                        "surface-container-high": "#252a37",
+                        "surface-container": "#1a1f2c",
+                        "on-background": "#dee2f3",
+                        "tertiary-container": "#8e909b",
+                        "on-surface-variant": "#e6beb2",
+                        "on-primary": "#5e1700",
+                        "tertiary-fixed": "#e0e2ed",
+                        "on-secondary-fixed": "#221b00",
+                        "on-secondary": "#3a3000",
+                        "secondary": "#fff9ef",
+                        "primary-fixed-dim": "#ffb59e",
+                        "on-tertiary-container": "#272a32",
+                        "inverse-on-surface": "#2b303d",
+                        "outline": "#ac897e",
+                        "secondary-fixed-dim": "#e9c400",
+                        "secondary-fixed": "#ffe16d",
+                        "surface-tint": "#ffb59e",
+                        "primary-fixed": "#ffdbd0",
+                        "surface": "#0e131f",
+                        "surface-container-low": "#161b28",
+                        "surface-dim": "#0e131f",
+                        "on-secondary-fixed-variant": "#544600",
+                        "on-primary-fixed": "#3a0b00",
+                        "surface-variant": "#303542",
+                        "surface-container-lowest": "#090e1a",
+                        "error-container": "#93000a",
+                        "tertiary": "#c4c6d1",
+                        "inverse-surface": "#dee2f3",
+                        "tertiary-fixed-dim": "#c4c6d1",
+                        "on-primary-container": "#521300",
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#343946",
+                        "surface-container-highest": "#303542",
+                        "on-surface": "#dee2f3",
+                        "secondary-container": "#ffdb3c",
+                        "on-tertiary": "#2d3039",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed-variant": "#842500",
+                        "background": "#0e131f"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin": "32px",
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "bento-gap": "16px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "display-xl": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "badge-sm": ["Space Mono"],
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Space Grotesk"],
+                        "label-mono": ["Space Mono"]
+                    },
+                    "fontSize": {
+                        "display-xl": ["72px", { "lineHeight": "72px", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "headline-lg": ["40px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "badge-sm": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "36px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .neo-brutal-border { border: 1.5px solid #262B38; }
+        .neo-brutal-shadow { box-shadow: 4px 4px 0px 0px #262B38; }
+        .neo-brutal-shadow-active:active { box-shadow: 0px 0px 0px 0px #262B38; transform: translate(4px, 4px); }
+        .ember-border { border: 1.5px solid #FF4F00; }
+        .ember-shadow { box-shadow: 4px 4px 0px 0px #090e1a; }
+        .ember-shadow:active { box-shadow: 0px 0px 0px 0px #090e1a; transform: translate(4px, 4px); }
+        .text-acid-green { color: #00E599; }
+        .text-cyber-gold { color: #FFD700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        .pulse-ember { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 79, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 79, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 79, 0, 0); }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col font-body-md overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky bg-surface border-b-2 border-outline-variant shadow-[4px_4px_0px_0px_#262B38] z-40">
+<div class="flex justify-between items-center px-margin py-4 w-full container mx-auto">
+<button class="hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none text-primary dark:text-primary">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+</button>
+<h1 class="font-display-xl text-headline-md text-primary tracking-tighter">ORDER PULSE</h1>
+<button class="hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none text-primary dark:text-primary">
+<span class="material-symbols-outlined" data-icon="sensors">sensors</span>
+</button>
+</div>
+</header>
+<main class="flex-grow container mx-auto px-4 md:px-margin py-8 md:py-12 pb-24 md:pb-12 max-w-container-max flex flex-col gap-bento-gap">
+<!-- Hero Card -->
+<section class="bg-[#14171F] neo-brutal-border p-6 md:p-8 flex flex-col md:flex-row gap-6 justify-between items-center relative overflow-hidden group">
+<div class="flex flex-col gap-2 z-10 w-full md:w-auto">
+<h2 class="font-label-mono text-4xl md:text-5xl font-bold tracking-tight text-white uppercase">#TK-8492</h2>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-[#00E599] animate-pulse"></span>
+<p class="font-badge-sm text-acid-green tracking-widest uppercase">TABLE 04 • KITCHEN CONNECTED</p>
+</div>
+<div class="mt-4 flex items-center gap-3 bg-surface-container-highest neo-brutal-border p-3 w-fit">
+<span class="material-symbols-outlined text-cyber-gold">timer</span>
+<div>
+<p class="font-badge-sm text-on-surface-variant uppercase">ESTIMATED TIME</p>
+<p class="font-label-mono text-xl text-cyber-gold font-bold">12 - 15 MINS</p>
+</div>
+</div>
+</div>
+<div class="w-full md:w-64 h-48 md:h-full relative ember-border bg-black z-10 flex-shrink-0">
+<!-- STITCH_THREEJS_START:ANIMATION_6 class="absolute inset-0 w-full h-full object-cover" -->
+<div class="absolute inset-0 w-full h-full object-cover" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_6" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_6');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  
+const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setSize(width, height);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+// Create a scanning "laser" plane
+const geometry = new THREE.PlaneGeometry(10, 2);
+const material = new THREE.MeshBasicMaterial({ 
+  color: 0xff4f00, 
+  transparent: true, 
+  opacity: 0.5,
+  side: THREE.DoubleSide
+});
+const laser = new THREE.Mesh(geometry, material);
+laser.rotation.x = Math.PI / 2;
+scene.add(laser);
+
+// Create a grid floor
+const gridHelper = new THREE.GridHelper(20, 20, 0x00e599, 0x14171f);
+gridHelper.position.y = -0.5;
+scene.add(gridHelper);
+
+camera.position.z = 5;
+camera.position.y = 2;
+camera.lookAt(0,0,0);
+
+function animate() {
+  requestAnimationFrame(animate);
+  
+  // Animate laser pulse
+  laser.position.z = Math.sin(Date.now() * 0.002) * 4;
+  laser.scale.x = 1 + Math.sin(Date.now() * 0.005) * 0.2;
+  
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+animate();
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_6 -->
+<div class="absolute inset-0 border-[1px] border-[#FF4F00]/30 pointer-events-none"></div>
+<div class="absolute top-2 left-2 font-badge-sm text-[#FF4F00] bg-black px-1 border border-[#FF4F00]">SCAN_ACTIVE</div>
+</div>
+<!-- Abstract background shape -->
+<div aria-hidden="true" class="absolute -bottom-10 -right-10 text-[200px] text-surface-variant/20 font-bold leading-none pointer-events-none select-none">04</div>
+</section>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-bento-gap">
+<!-- Pipeline Timeline -->
+<section class="md:col-span-7 bg-[#14171F] neo-brutal-border p-6 md:p-8 flex flex-col gap-6">
+<h3 class="font-headline-md text-white uppercase border-b-2 border-[#262B38] pb-4 mb-2">Operation Status</h3>
+<div class="flex flex-col gap-0 relative">
+<!-- Vertical Line -->
+<div class="absolute left-6 top-6 bottom-6 w-0.5 bg-[#262B38]"></div>
+<!-- Step 1 -->
+<div class="flex gap-4 p-4 relative z-10 bg-[#14171F] hover:bg-surface-container-highest transition-colors cursor-default">
+<div class="w-12 h-12 flex-shrink-0 bg-surface neo-brutal-border flex items-center justify-center text-acid-green">
+<span class="material-symbols-outlined">check</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="font-label-mono text-white text-lg font-bold">Order Received</p>
+<p class="font-body-md text-on-surface-variant">19:45</p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="flex gap-4 p-4 relative z-10 bg-[#14171F] hover:bg-surface-container-highest transition-colors cursor-default">
+<div class="w-12 h-12 flex-shrink-0 bg-surface neo-brutal-border flex items-center justify-center text-acid-green">
+<span class="material-symbols-outlined">check</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="font-label-mono text-white text-lg font-bold">Payment Confirmed</p>
+<p class="font-body-md text-on-surface-variant">UPI Authorization</p>
+</div>
+</div>
+<!-- Step 3 (Active) -->
+<div class="flex gap-4 p-4 relative z-10 bg-surface-container-highest neo-brutal-border neo-brutal-shadow -ml-2 w-[calc(100%+16px)]">
+<div class="w-12 h-12 flex-shrink-0 bg-[#FF4F00] flex items-center justify-center text-black pulse-ember border-2 border-black">
+<span class="material-symbols-outlined font-bold" data-weight="fill">local_fire_department</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="font-label-mono text-[#FF4F00] text-lg font-bold uppercase">Preparing in Kitchen</p>
+<p class="font-badge-sm text-on-surface-variant mt-1">(Chef is cooking your dish)</p>
+</div>
+<div class="absolute right-4 top-1/2 -translate-y-1/2">
+<span class="material-symbols-outlined text-[#FF4F00] animate-pulse">more_horiz</span>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="flex gap-4 p-4 relative z-10 bg-[#14171F] opacity-50 cursor-not-allowed">
+<div class="w-12 h-12 flex-shrink-0 bg-surface neo-brutal-border flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">takeout_dining</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="font-label-mono text-on-surface-variant text-lg">Ready for Pickup</p>
+<p class="font-body-md text-surface-variant">Pending</p>
+</div>
+</div>
+<!-- Step 5 -->
+<div class="flex gap-4 p-4 relative z-10 bg-[#14171F] opacity-50 cursor-not-allowed">
+<div class="w-12 h-12 flex-shrink-0 bg-surface neo-brutal-border flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">flag</span>
+</div>
+<div class="flex flex-col justify-center">
+<p class="font-label-mono text-on-surface-variant text-lg">Completed</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Order Items & Actions -->
+<div class="md:col-span-5 flex flex-col gap-bento-gap">
+<section class="bg-[#14171F] neo-brutal-border p-6 flex flex-col gap-4 flex-grow">
+<h3 class="font-headline-md text-white uppercase border-b-2 border-[#262B38] pb-4 mb-2 flex justify-between items-center">
+                        Manifest
+                        <span class="font-badge-sm bg-surface-container-highest px-2 py-1 neo-brutal-border">3 ITEMS</span>
+</h3>
+<ul class="flex flex-col">
+<li class="py-4 border-b-1.5 border-[#262B38] flex justify-between items-start group hover:bg-[#FF4F00] hover:text-black transition-colors px-2 -mx-2">
+<div class="flex flex-col">
+<span class="font-label-mono font-bold text-lg group-hover:text-black">Smoked Butter Chicken</span>
+</div>
+<span class="font-badge-sm bg-surface text-on-surface group-hover:bg-black group-hover:text-white px-2 py-1 neo-brutal-border ml-4">x1</span>
+</li>
+<li class="py-4 border-b-1.5 border-[#262B38] flex justify-between items-start group hover:bg-[#FF4F00] hover:text-black transition-colors px-2 -mx-2">
+<div class="flex flex-col">
+<span class="font-label-mono font-bold text-lg group-hover:text-black">Garlic Naan</span>
+</div>
+<span class="font-badge-sm bg-surface text-on-surface group-hover:bg-black group-hover:text-white px-2 py-1 neo-brutal-border ml-4">x2</span>
+</li>
+<li class="py-4 flex justify-between items-start group hover:bg-[#FF4F00] hover:text-black transition-colors px-2 -mx-2">
+<div class="flex flex-col w-full">
+<div class="flex justify-between w-full">
+<span class="font-label-mono font-bold text-lg group-hover:text-black">Diet Coke</span>
+<span class="font-badge-sm bg-surface text-on-surface group-hover:bg-black group-hover:text-white px-2 py-1 neo-brutal-border ml-4">x1</span>
+</div>
+<p class="font-body-md text-[#FF4F00] group-hover:text-black mt-2 bg-surface-container-highest group-hover:bg-black/10 p-2 neo-brutal-border">
+<span class="font-bold mr-2">!</span> Note: "Extra spicy, no cilantro."
+                                </p>
+</div>
+</li>
+</ul>
+</section>
+<button class="bg-[#14171F] ember-border p-4 w-full flex items-center justify-center gap-3 group ember-shadow transition-all relative overflow-hidden h-20">
+<div class="absolute inset-0 bg-[#FF4F00] w-0 group-hover:w-full transition-all duration-300 ease-out z-0"></div>
+<span class="material-symbols-outlined text-[#FF4F00] group-hover:text-black z-10 transition-colors">notifications_active</span>
+<span class="font-label-mono text-white group-hover:text-black font-bold uppercase z-10 transition-colors tracking-wider">Request Waiter to Table 04</span>
+</button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full z-50 border-t-2 border-outline-variant shadow-none bg-surface-container py-2 flex justify-around items-center">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container border-1.5 border-outline shadow-[2px_2px_0px_0px_#000000] p-2 hover:text-primary transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="potted_plant">potted_plant</span>
+<span class="font-label-mono text-label-mono mt-1">Tracker</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:text-primary transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-mono text-label-mono mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:text-primary transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="font-label-mono text-label-mono mt-1">Orders</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 hover:text-primary transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="settings_suggest">settings_suggest</span>
+<span class="font-label-mono text-label-mono mt-1">Settings</span>
+</a>
+</nav>
+</body></html>

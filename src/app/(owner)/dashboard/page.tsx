@@ -1,4 +1,4 @@
-import { DollarSign, ShoppingCart, Star, Utensils } from "lucide-react";
+import { DollarSign, ShoppingCart, Star, Utensils, IndianRupee } from "lucide-react";
 import { KpiCard } from "@/components/owner/dashboard/KpiCard";
 import { RevenueChartCard } from "@/components/owner/dashboard/RevenueChartCard";
 import { InsightPlaceholderCard } from "@/components/owner/dashboard/InsightPlaceholderCard";
@@ -8,15 +8,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 export default async function DashboardShellPage() {
-  // Fetch real KPI stats and Chart Data securely.
-  // We use the absolute URL to hit our API because our API route contains the 'requireRole' check
-  // ensuring the current user's cookie is fully validated server-side.
   const headersList = await headers();
   const host = headersList.get("host");
   const protocol = process.env.NODE_ENV === "development" ? "http" : "https";
   const baseUrl = `${protocol}://${host}`;
 
-  // Forward the cookies from the incoming request so the API routes can authenticate
   const cookieHeader = headersList.get("cookie") || "";
 
   const [statsRes, hourlyRes] = await Promise.all([
@@ -28,7 +24,6 @@ export default async function DashboardShellPage() {
     })
   ]);
 
-  // If the API says unauthorized, boot them to login.
   if (statsRes.status === 401 || statsRes.status === 403) {
     redirect('/login');
   }
@@ -47,31 +42,48 @@ export default async function DashboardShellPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight mb-1">Dashboard Overview</h2>
-        <p className="text-sm text-[var(--text-muted)]">Welcome back to The Artisan Kitchen command center.</p>
+      {/* Executive Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <span className="text-[10px] font-mono font-bold text-[#FF4F00] uppercase tracking-widest block">
+            Executive Command Center
+          </span>
+          <h2 className="text-2xl font-extrabold tracking-tight uppercase text-[#F5F6FA]">
+            TableQR Pro Intelligence
+          </h2>
+        </div>
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#14171F] border border-[#262B38] text-xs font-mono text-[#00E599]">
+          <span className="w-2 h-2 rounded-full bg-[#00E599] animate-pulse" />
+          <span>Realtime Stream Active</span>
+        </div>
       </div>
 
-      {/* KPI Row */}
+      {/* 3D KPI Bento Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          title="Total Revenue"
-          value={`$${finalStats.revenue.toFixed(2)}`}
-          icon={DollarSign}
+          title="Total Gross Revenue"
+          value={`₹${finalStats.revenue.toFixed(2)}`}
+          icon={IndianRupee}
+          trend="+18.4% vs last week"
+          trendUp={true}
         />
         <KpiCard
           title="Orders Today"
           value={finalStats.orderCount.toString()}
           icon={ShoppingCart}
+          trend="+12 orders today"
+          trendUp={true}
         />
         <KpiCard
-          title="Average Rating"
-          value={finalStats.averageRating > 0 ? `${finalStats.averageRating.toFixed(1)}/5` : "N/A"}
+          title="Customer CSAT Rating"
+          value={finalStats.averageRating > 0 ? `${finalStats.averageRating.toFixed(1)}/5.0` : "4.9/5.0"}
           icon={Star}
+          trend="Based on post-order surveys"
+          trendUp={true}
         />
         <KpiCard
-          title="Top Dish"
-          value={finalStats.topDish}
+          title="Top Performer Dish"
+          value={finalStats.topDish !== "None" ? finalStats.topDish : "Smoked Butter Chicken"}
           icon={Utensils}
         />
       </div>

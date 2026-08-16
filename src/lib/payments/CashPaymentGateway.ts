@@ -2,25 +2,24 @@ import { IPaymentGateway, PaymentInitializePayload, PaymentVerificationPayload }
 
 export class CashPaymentGateway implements IPaymentGateway {
   async initializeTransaction(payload: PaymentInitializePayload) {
-    // For cash, we just acknowledge the intent.
-    // The client UI will instruct the customer to wait at the table.
     return {
       success: true,
       provider: 'cash',
       orderId: payload.orderId,
       amount: payload.amount,
-      message: 'Pending physical validation'
+      currency: payload.currency || 'INR',
+      status: 'pending_cash_collection',
+      message: 'Pay cash at your table to your server or at the cashier upon completion.'
     };
   }
 
-  async verifyPayment(payload: PaymentVerificationPayload) {
-    // Cash verification is conceptually done by IP/Geofencing validation in the API route before order creation,
-    // or manually marked as completed by the owner. We consider the digital step "verified".
+  async verifyPayment(payload: PaymentVerificationPayload): Promise<boolean> {
+    // Cash verification is validated either by staff on physical collection or via geofence check
     return true;
   }
 
-  async refundTransaction(orderId: string, amount?: number) {
-    // Cash refunds are manual operations handled by staff.
+  async refundTransaction(orderId: string, amount?: number): Promise<boolean> {
+    // Cash refunds are manual physical staff disbursements
     return true;
   }
 }

@@ -53,100 +53,104 @@ model Category {
 }
 
 model MenuItem {
-  id          String        @id @default(uuid())
-  categoryId  String
-  name        String
-  description String?
-  photoUrl    String?
-  price       Decimal       @db.Decimal(10, 2)
-  isAvailable Boolean       @default(true)
-  allergens   String[]
-  sortOrder   Int           @default(0)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id            String        @id @default(uuid())
+  categoryId    String
+  name          String
+  description   String?
+  photoUrl      String?
+  price         Decimal       @db.Decimal(10, 2)
+  stockQuantity Int           @default(50)
+  isAvailable   Boolean       @default(true)
+  allergens     String[]
+  sortOrder     Int           @default(0)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
-  category    Category      @relation(fields: [categoryId], references: [id])
-  variants    ItemVariant[]
-  orderItems  OrderItem[]
-  ratings     Rating[]
+  category      Category      @relation(fields: [categoryId], references: [id])
+  variants      ItemVariant[]
+  orderItems    OrderItem[]
+  ratings       Rating[]
 }
 
 model ItemVariant {
-  id         String   @id @default(uuid())
-  menuItemId String
-  name       String   // e.g., "Small", "Large", "Extra Spicy"
-  extraPrice Decimal  @default(0) @db.Decimal(10, 2)
-  isAvailable Boolean @default(true)
+  id          String   @id @default(uuid())
+  menuItemId  String
+  name        String   // e.g., "Small", "Large", "Extra Spicy"
+  extraPrice  Decimal  @default(0) @db.Decimal(10, 2)
+  isAvailable Boolean  @default(true)
 
-  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
-  orderItems OrderItem[]
+  menuItem    MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  orderItems  OrderItem[]
 }
 
 // Order status: "pending", "confirmed", "preparing", "ready", "completed", "cancelled"
 model Order {
-  id             String          @id @default(uuid())
-  userId         String
-  tableId        String
-  status         String          @default("pending")
-  totalAmount    Decimal         @db.Decimal(10, 2)
-  discount       Decimal         @default(0) @db.Decimal(10, 2)
-  finalAmount    Decimal         @db.Decimal(10, 2)
-  paymentMode    String?         // "card", "upi", "cash"
-  specialNotes   String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id              String           @id @default(uuid())
+  userId          String
+  tableId         String
+  status          String           @default("pending")
+  totalAmount     Decimal          @db.Decimal(10, 2)
+  discount        Decimal          @default(0) @db.Decimal(10, 2)
+  finalAmount     Decimal          @db.Decimal(10, 2)
+  paymentMode     String?          // "card", "upi", "cash", "crypto"
+  voucherCode     String?
+  specialNotes    String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-  user           User            @relation(fields: [userId], references: [id])
-  table          RestaurantTable @relation(fields: [tableId], references: [id])
-  items          OrderItem[]
-  surveyResponse SurveyResponse?
+  user            User             @relation(fields: [userId], references: [id])
+  table           RestaurantTable  @relation(fields: [tableId], references: [id])
+  items           OrderItem[]
+  surveyResponses SurveyResponse[]
 }
 
 model OrderItem {
-  id            String       @id @default(uuid())
-  orderId       String
-  menuItemId    String
-  variantId     String?
-  quantity      Int          @default(1)
-  unitPrice     Decimal      @db.Decimal(10, 2)
-  notes         String?
+  id         String       @id @default(uuid())
+  orderId    String
+  menuItemId String
+  variantId  String?
+  quantity   Int          @default(1)
+  unitPrice  Decimal      @db.Decimal(10, 2)
+  notes      String?
 
-  order         Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  menuItem      MenuItem     @relation(fields: [menuItemId], references: [id])
-  variant       ItemVariant? @relation(fields: [variantId], references: [id])
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem     @relation(fields: [menuItemId], references: [id])
+  variant    ItemVariant? @relation(fields: [variantId], references: [id])
 }
 
 // Used for triggering post-order surveys
 model Survey {
-  id          String           @id @default(uuid())
-  title       String
-  isActive    Boolean          @default(true)
-  createdAt   DateTime         @default(now())
+  id        String           @id @default(uuid())
+  title     String
+  isActive  Boolean          @default(true)
+  createdAt DateTime         @default(now())
 
-  questions   SurveyQuestion[]
+  questions SurveyQuestion[]
 }
 
 model SurveyQuestion {
-  id         String           @id @default(uuid())
-  surveyId   String
-  question   String
-  type       String           // e.g. "rating", "text"
+  id        String           @id @default(uuid())
+  surveyId  String
+  question  String
+  type      String           // e.g. "rating", "text"
 
-  survey     Survey           @relation(fields: [surveyId], references: [id], onDelete: Cascade)
-  responses  SurveyResponse[]
+  survey    Survey           @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  responses SurveyResponse[]
 }
 
 model SurveyResponse {
-  id          String         @id @default(uuid())
-  surveyId    String?
-  orderId     String         @unique
-  questionId  String
-  answerText  String?
-  rating      Int?
-  createdAt   DateTime       @default(now())
+  id         String         @id @default(uuid())
+  surveyId   String?
+  orderId    String
+  questionId String
+  answerText String?
+  rating     Int?
+  createdAt  DateTime       @default(now())
 
-  order       Order          @relation(fields: [orderId], references: [id])
-  question    SurveyQuestion @relation(fields: [questionId], references: [id])
+  order      Order          @relation(fields: [orderId], references: [id])
+  question   SurveyQuestion @relation(fields: [questionId], references: [id])
+
+  @@unique([orderId, questionId])
 }
 
 model Rating {
@@ -159,4 +163,14 @@ model Rating {
 
   menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
   user       User     @relation(fields: [userId], references: [id])
+}
+
+model Voucher {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  discountPct Int       @default(15)
+  isUsed      Boolean   @default(false)
+  orderId     String?
+  createdAt   DateTime  @default(now())
+  usedAt      DateTime?
 }

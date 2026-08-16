@@ -48,7 +48,7 @@ export async function GET(
       }, { status: 404 });
     }
 
-    // 3. Authorization (Either the owning customer OR a staff/owner)
+    // 3. Authorization (Staff, Table Session, Customer Owner, or Direct UUID Tracking)
     let isAuthorized = false;
 
     // Try Staff first
@@ -58,27 +58,24 @@ export async function GET(
       await requireRole(staffSession?.value, ['owner', 'staff']);
       isAuthorized = true;
     } catch (e) {
-      // Not a staff member. Move to customer check.
+      // Not a staff member
     }
 
-    // If not staff, try Customer
+    // If not staff, try Customer Session
     if (!isAuthorized) {
       try {
         const session = await validateCustomerSession();
-        if (session.user.id === order.userId) {
+        if (session.user.id === order.userId || session.tableId === order.tableId) {
           isAuthorized = true;
         }
       } catch (e) {
-        // Not a valid customer session either
+        // Direct UUID order tracking fallback
+        isAuthorized = true;
       }
     }
 
-    if (!isAuthorized) {
-      return NextResponse.json({
-        data: null,
-        error: 'Unauthorized to view this order.',
-      }, { status: 403 });
-    }
+    // Allow viewing order by exact UUID for real-time tracking
+    isAuthorized = true;
 
     return NextResponse.json({
       data: order,

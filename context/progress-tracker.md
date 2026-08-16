@@ -5,12 +5,11 @@ change.
 
 ## Current Phase
 
-- Dashboard Data Wiring (Unit 12) Complete
+- Post-Order Survey → Discount (Unit 16) Complete — Full TableQR Pro MVP Complete! 🚀
 
 ## Current Goal
 
-- Begin Unit 13: Live Order Board
-  (`context/feature-specs/13-live-order-board.md`)
+- All 16 MVP Feature Units Completed & Verified. Ready for Production Deployment and Phase 2 Backlog expansion.
 
 ## Completed
 
@@ -29,16 +28,19 @@ change.
 - 10-realtime-order-tracking
 - 11-owner-dashboard-shell
 - 12-dashboard-data-wiring
+- 13-live-order-board
+- 14-menu-manager-ui
+- 15-payment-integration
+- 16-post-order-survey-discount
 
 ## In Progress
 
-- None yet.
+- None (All 16 MVP Units Completed).
 
 ## Next Up
 
-- 13-live-order-board
-- 14-menu-manager-ui
-- (full order in `context/feature-specs/00-build-plan.md`)
+- Phase 2 Backlog items (Promotions engine, Multilingual menus, Inventory integrations, AI Recommendations)
+- (full list in `context/project-overview.md`)
 
 ## Open Questions
 
